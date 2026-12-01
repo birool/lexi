@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma-d1"
+  runtime  = "cloudflare"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  documents    Document[]
+  vocab        VocabItem[]
+  progress     ReadingProgress[]
+}
+
+model Document {
+  id        String            @id @default(cuid())
+  userId    String
+  title     String
+  author    String?
+  pageCount Int
+  sizeBytes Int
+  sha256    String
+  language  String            @default("en")
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  progress ReadingProgress[]
+
+  @@unique([userId, sha256])
+  @@index([userId, updatedAt])
+}
+
+model ReadingProgress {
+  userId     String
+  documentId String
+  page       Int
+  frac       Float
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([userId, documentId])
+}
+
+model VocabItem {
+  id           String   @id @default(cuid())
+  userId       String
+  word         String
+  translation  String
+  ipa          String?
+  pos          String?
+  example      String?
+  docTitle     String?
+  page         Int?
+  note         String?
+  learned      Boolean  @default(false)
+  dueAt        DateTime @default(now())
+  intervalDays Int      @default(0)
+  ease         Float    @default(2.5)
+  reps         Int      @default(0)
+  lapses       Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, word])
+  @@index([userId, dueAt])
+}
+
+model Translation {
+  id        String   @id @default(cuid())
+  srcLang   String
+  dstLang   String
+  kind      String
+  textHash  String
+  text      String
+  data      Json
+  source    String
+  hits      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([srcLang, dstLang, textHash])
+}
+
+model DictEntry {
+  id      Int     @id @default(autoincrement())
+  word    String
+  pos     String
+  ipa     String?
+  senses  Json
+  example String?
+
+  @@index([word])
+}
+
+model DictForm {
+  id    Int     @id @default(autoincrement())
+  form  String
+  lemma String
+  tags  String?
+
+  @@unique([form, lemma])
+  @@index([form])
+}

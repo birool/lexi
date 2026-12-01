@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+.next/
+.open-next/
+.wrangler/
+
+# Environment files and secrets
+.env*
+!.env.example
+.dev.vars
+.dev.vars.*
+wrangler/.dev.vars
+
+# Local files and generated data
+storage/
+migration-data/
+*.tsbuildinfo
+next-env.d.ts
+
+# PDF.js vendor files
+public/vendor/pdf.min.js
+public/vendor/pdf.worker.min.js
+
+# Local data and configuration
+data/
+.open-next/
+.wrangler/
+.env*
+!.env.example
+
+# Ignore local configuration files
+package-lock.before-cloudflare.json
+package.before-cloudflare.json
+prisma7.config.mysql.backup.ts

@@ -1,0 +1,22 @@
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lexi",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lexi-db",
+      "database_id": "8e1abec3-4b86-496f-b218-ce60e2ce536f",
+      "remote": true
+    }
+  ]
+}
